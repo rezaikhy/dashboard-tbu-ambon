@@ -202,6 +202,6 @@ document.getElementById('lgf').addEventListener('submit',async e=>{e.preventDefa
  try{const r=await unlock(document.getElementById('lu').value,document.getElementById('lp').value);ss.set(SK,JSON.stringify({h:r.h,k:r.k,t:Date.now()}));enter(r.d)}
  catch(x){er.textContent=x.message||'Gagal masuk';bt.disabled=false;bt.textContent='Masuk'}});
 </script>
-<script>function exportPdf(){const t=document.title,n="Dashboard TBU Ambon "+new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"}),f=document.getElementById("pg-cp");document.title=n;addEventListener("afterprint",()=>document.title=t,{once:true});if(f&&!f.hidden&&f.contentWindow){try{f.contentWindow.document.title=n;f.contentWindow.focus();f.contentWindow.print();return}catch(e){}}print()}</script>
+<script>function exportPdf(){const t=document.title,n="Dashboard TBU Ambon "+document.getElementById("upd").textContent.replace("Update ","").trim(),f=document.getElementById("pg-cp");document.title=n;addEventListener("afterprint",()=>document.title=t,{once:true});if(f&&!f.hidden&&f.contentWindow){try{f.contentWindow.document.title=n;f.contentWindow.focus();f.contentWindow.print();return}catch(e){}}print()}</script>
 </body>
 </html>
