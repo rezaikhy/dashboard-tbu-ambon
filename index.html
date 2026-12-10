@@ -150,7 +150,7 @@ function render() {
   const det = rows.filter(r => (!dk || r.k === dk) && (!q || r.n.toLowerCase().includes(q) || r.id.includes(q)))
     .sort((a, b) => dsort.k === 't' ? (b.t - a.t) * dsort.d : dsort.k === 'sim' ? (b.sim - a.sim) * dsort.d : ((b.s[dsort.k] || 0) - (a.s[dsort.k] || 0)) * dsort.d);
   const cols = SRC.filter(([k]) => on[k]);
-  $('dth').innerHTML = `<tr><th>No</th><th>Rank Kelas</th><th>ID Outlet</th><th>Nama Outlet</th><th>Cluster</th><th>Kelas</th>${cols.map(([k, l]) => `<th class="p" data-s="${k}">${l}</th>`).join('')}<th class="p" data-s="sim">Total Poin</th></tr>`;
+  $('dth').innerHTML = `<tr><th>No</th><th>Rank Kelas</th><th>ID Outlet</th><th>Nama Outlet</th><th>Cluster</th><th>Kelas</th>${cols.map(([k, l]) => `<th class="p" data-s="${k}">${l}</th>`).join('')}<th class="p" data-s="sim">Simulasi Poin s.d Desember</th></tr>`;
   $('dtb').innerHTML = det.map((r, i) => `<tr><td>${i + 1}</td><td>${r.rank}</td><td>${r.id}</td><td>${esc(r.n)}</td><td>${esc(r.c)}</td><td><span class="kb ${r.k}">${r.k}</span></td>${cols.map(([k]) => `<td class="p">${fmt(r.s[k] || 0)}</td>`).join('')}<td class="p"><b>${fmt(r.sim)}</b></td></tr>`).join('');
   $('dtf').innerHTML = `<tr><td colspan="6">Total ${fmt(det.length)} outlet</td>${cols.map(([k]) => `<td class="p">${fmt(det.reduce((a, r) => a + (r.s[k] || 0), 0))}</td>`).join('')}<td class="p">${fmt(det.reduce((a, r) => a + r.sim, 0))}</td></tr>`;
   $('dn').textContent = 'Klik judul kolom poin untuk urutkan';
