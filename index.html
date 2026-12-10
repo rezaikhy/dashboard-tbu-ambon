@@ -35,6 +35,14 @@ td.p{text-align:right;font-variant-numeric:tabular-nums}
 td.nm{max-width:150px;overflow:hidden;text-overflow:ellipsis}
 tbody tr:nth-child(-n+3) td{font-weight:700}
 tbody tr:hover td{background:#fff6d6}
+#det{margin:0 28px 18px;background:#fff;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+#det .dh{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 18px;background:#c8102e;color:#fff;border-radius:10px 10px 0 0}
+#det h3{margin:0;font-size:20px}#det .dh select{padding:4px 8px;border-radius:4px;border:0;font:inherit;font-size:13px}#det .dh small{margin-left:auto;font-size:12px}
+#det .tw{max-height:70vh;overflow:auto}
+#det th{top:0;background:#f1d3d8;cursor:pointer}#det th.p,#det td.p{text-align:right}
+#det tfoot td{position:sticky;bottom:0;background:#fde9ec;font-weight:700}
+.kb{display:inline-block;padding:1px 6px;border-radius:8px;font-size:10.5px;font-weight:700;color:#fff}
+.kb.PLATINUM{background:#4b4f58}.kb.GOLD{background:#e0a800}.kb.SILVER{background:#7a8191}.kb.BRONZE{background:#b4531f}
 .notes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;padding:0 28px 28px}
 @media(max-width:1000px){.notes{grid-template-columns:1fr}}
 .notes section{background:#fff;border-radius:10px;padding:14px 18px;box-shadow:0 2px 6px rgba(0,0,0,.08);font-size:13px}
@@ -42,7 +50,7 @@ tbody tr:hover td{background:#fff6d6}
 .notes ul,.notes ol{margin:0;padding-left:18px}.notes li{margin:3px 0}
 .src td{border:none;padding:2px 6px}.src td.p{font-weight:600}
 .warn{color:#9a5b00;font-size:12px;margin-top:8px}
-body.lock #stk,body.lock .grid,body.lock .notes{display:none}
+body.lock #stk,body.lock .grid,body.lock #det,body.lock .notes{display:none}
 #lg0{display:none}body.lock #lg0{display:flex}
 #lg0{position:fixed;inset:0;align-items:center;justify-content:center;background:linear-gradient(120deg,#B30000,#EC0000);z-index:100;padding:16px}
 #lg0 form{background:#fff;border-radius:16px;padding:30px 28px;width:100%;max-width:340px;box-shadow:0 12px 40px #0005;text-align:center}
@@ -70,6 +78,12 @@ body.lock #stk,body.lock .grid,body.lock .notes{display:none}
 </div>
 </div>
 <div class="grid" id="grid"></div>
+<div id="det">
+  <div class="dh"><h3>Detail Poin Akumulasi</h3>
+    <select id="dk"><option value="">Semua kelas</option><option>PLATINUM</option><option>GOLD</option><option>SILVER</option><option>BRONZE</option></select>
+    <small id="dn"></small></div>
+  <div class="tw"><table><thead id="dth"></thead><tbody id="dtb"></tbody><tfoot id="dtf"></tfoot></table></div>
+</div>
 <div class="notes">
   <section>
     <h3>Tanggal Last Update Poin</h3>
@@ -131,6 +145,15 @@ function render() {
   }).join('');
     setTop();
   $('srcsum').innerHTML = SRC.map(([k, l]) => `<tr><td>${l}</td><td class="p">${fmt(rows.reduce((a, r) => a + (r.s[k] || 0), 0))}</td></tr>`).join('');
+  // detail: semua outlet (ikut filter cluster, cari, sumber poin, kelas), rank = rank di kelasnya
+  const dk = $('dk').value;
+  const det = rows.filter(r => (!dk || r.k === dk) && (!q || r.n.toLowerCase().includes(q) || r.id.includes(q)))
+    .sort((a, b) => dsort.k === 't' ? (b.t - a.t) * dsort.d : ((b.s[dsort.k] || 0) - (a.s[dsort.k] || 0)) * dsort.d);
+  const cols = SRC.filter(([k]) => on[k]);
+  $('dth').innerHTML = `<tr><th>No</th><th>Rank Kelas</th><th>ID Outlet</th><th>Nama Outlet</th><th>Cluster</th><th>Kelas</th>${cols.map(([k, l]) => `<th class="p" data-s="${k}">${l}</th>`).join('')}<th class="p" data-s="t">Total Poin</th></tr>`;
+  $('dtb').innerHTML = det.map((r, i) => `<tr><td>${i + 1}</td><td>${r.rank}</td><td>${r.id}</td><td>${esc(r.n)}</td><td>${esc(r.c)}</td><td><span class="kb ${r.k}">${r.k}</span></td>${cols.map(([k]) => `<td class="p">${fmt(r.s[k] || 0)}</td>`).join('')}<td class="p"><b>${fmt(r.t)}</b></td></tr>`).join('');
+  $('dtf').innerHTML = `<tr><td colspan="6">Total ${fmt(det.length)} outlet</td>${cols.map(([k]) => `<td class="p">${fmt(det.reduce((a, r) => a + (r.s[k] || 0), 0))}</td>`).join('')}<td class="p">${fmt(det.reduce((a, r) => a + r.t, 0))}</td></tr>`;
+  $('dn').textContent = 'Klik judul kolom poin untuk urutkan';
 }
 function setTop() {
   const st = document.documentElement.style, h2 = document.querySelector('.card h2');
@@ -138,6 +161,9 @@ function setTop() {
   st.setProperty('--h2', (h2 ? h2.offsetHeight : 0) + 'px');
 }
 addEventListener('resize', setTop); addEventListener('load', setTop);
+const dsort = {k: 't', d: 1};
+$('dth').addEventListener('click', e => { const s = e.target.dataset.s; if (!s) return; dsort.d = dsort.k === s ? -dsort.d : 1; dsort.k = s; render(); });
+$('dk').addEventListener('change', render);
 $('srcs').addEventListener('change', e => { on[e.target.dataset.k] = e.target.checked; render(); });
 $('cl').addEventListener('change', render);
 $('q').addEventListener('input', render);
