@@ -77,6 +77,7 @@ body.lock #stk,body.lock .grid,body.lock #det,body.lock .notes{display:none}
   <span>Cari <input type="search" id="q" placeholder="nama / ID outlet"></span>
   <span><b>Sumber poin:</b></span>
   <span id="srcs"></span>
+  <span id="tgw" hidden>Tanggal update <select id="tg"></select></span>
 </div>
 </div>
 <div class="grid" id="grid"></div>
@@ -118,13 +119,16 @@ body.lock #stk,body.lock .grid,body.lock #det,body.lock .notes{display:none}
 </div>
 <script>
 const START=(ALL)=>{
-const DATA = ALL.rows, SRC = ALL.src;
+let DATA = ALL.rows, SRC = ALL.src; const SNAP = [ALL, ...(ALL.hist || [])];
 document.getElementById('upd').textContent = 'Update ' + ALL.upd;
 const KELAS = [['PLATINUM','🏆'],['GOLD','🥇'],['SILVER','🥈'],['BRONZE','🥉']];
 const fmt = n => n.toLocaleString('en-US');
 const $ = id => document.getElementById(id);
 const on = {}; SRC.forEach(([k]) => on[k] = true);
 $('srcs').innerHTML = SRC.map(([k, l]) => `<label><input type="checkbox" data-k="${k}" checked> ${l}</label>`).join(' ');
+SNAP.forEach((s, i) => $('tg').add(new Option(s.upd + (i ? '' : ' (terbaru)'), i))); $('tgw').hidden = SNAP.length < 2;
+$('tg').addEventListener('change', () => { const s = SNAP[$('tg').value]; DATA = s.rows; SRC = s.src; $('upd').textContent = 'Update ' + s.upd;
+  $('srcs').innerHTML = SRC.map(([k, l]) => `<label><input type="checkbox" data-k="${k}"${on[k] ? ' checked' : ''}> ${l}</label>`).join(' '); render(); });
 [...new Set(DATA.map(r => r[2]))].sort().forEach(c => $('cl').add(new Option(c, c)));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function render() {
