@@ -82,7 +82,7 @@ body.lock #stk,body.lock .grid,body.lock #det,body.lock .notes{display:none}
 </div>
 <div class="grid" id="grid"></div>
 <div id="det">
-  <div class="dh"><h3>Detail Poin Renewal CVM SO</h3>
+  <div class="dh"><h3>Detail Poin Akumulasi</h3>
     <select id="dk"><option value="">Semua kelas</option><option>PLATINUM</option><option>GOLD</option><option>SILVER</option><option>BRONZE</option></select>
     <small id="dn"></small></div>
   <div class="tw"><table><thead id="dth"></thead><tbody id="dtb"></tbody><tfoot id="dtf"></tfoot></table></div>
@@ -128,7 +128,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 function render() {
   const cl = $('cl').value, q = $('q').value.trim().toLowerCase();
   const rows = DATA.filter(r => !cl || r[2] === cl).map(r => ({id: r[0], n: r[1], c: r[2], k: r[3], s: r[4],
-    t: SRC.reduce((a, [k]) => a + (on[k] ? r[4][k] || 0 : 0), 0)})).filter(r => r.t > 0 || r.id === '-');
+    t: SRC.reduce((a, [k]) => a + (on[k] ? r[4][k] || 0 : 0), 0)})).filter(r => r.t > 0);
   $('grid').innerHTML = KELAS.map(([k, ic]) => {
     const all = rows.filter(r => r.k === k).sort((a, b) => b.t - a.t);
     all.forEach((r, i) => r.rank = i + 1);
@@ -141,7 +141,7 @@ function render() {
     }).join('');
     const name = k[0] + k.slice(1).toLowerCase();
     return `<div class="card ${k}"><h2><span class="ic">${ic}</span>Top 30 ${name}<span class="n">${fmt(all.length)} outlet</span></h2>
-      <table><thead><tr><th>Rank</th><th>Nama Outlet</th><th>Cluster</th><th>Poin</th></tr></thead><tbody>${body}</tbody></table></div>`;
+      <table><thead><tr><th>Rank</th><th>Nama Outlet</th><th>Cluster</th><th>Total Poin</th></tr></thead><tbody>${body}</tbody></table></div>`;
   }).join('');
     setTop();
   $('srcsum').innerHTML = SRC.map(([k, l]) => `<tr><td>${l}</td><td class="p">${fmt(rows.reduce((a, r) => a + (r.s[k] || 0), 0))}</td></tr>`).join('');
